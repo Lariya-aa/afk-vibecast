@@ -170,6 +170,36 @@ class PrivacyScannerTests(unittest.TestCase):
                 1,
             )
 
+    def test_branch_scan_skips_binary_blobs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            subprocess.run(["git", "init", "-q", str(repo)], check=True)
+            (repo / "safe.txt").write_text("safe\n", encoding="utf-8")
+            (repo / "image.jpg").write_bytes(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True)
+            subprocess.run(
+                [
+                    "git",
+                    "-C",
+                    str(repo),
+                    "-c",
+                    "user.name=Test",
+                    "-c",
+                    "user.email=test@example.com",
+                    "commit",
+                    "-qm",
+                    "initial",
+                ],
+                check=True,
+            )
+            scanner = Path(__file__).with_name("check_privacy.py")
+            result = subprocess.run(
+                ["python3", str(scanner), "--repo", str(repo), "--branch", "HEAD"],
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(result.returncode, 0, msg=result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

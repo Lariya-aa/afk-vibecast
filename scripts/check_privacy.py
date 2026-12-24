@@ -135,6 +135,14 @@ def git_run(repo_root: Path, args: list[str]) -> subprocess.CompletedProcess[str
     )
 
 
+def git_run_bytes(repo_root: Path, args: list[str]) -> subprocess.CompletedProcess[bytes]:
+    return subprocess.run(
+        ["git", "-C", str(repo_root), *args],
+        capture_output=True,
+        check=False,
+    )
+
+
 def scan_tree(repo_root: Path, ref: str, denylist: list[str]) -> list[str] | None:
     tree_proc = git_run(repo_root, ["ls-tree", "-r", "--name-only", ref])
     if tree_proc.returncode != 0:
@@ -144,11 +152,18 @@ def scan_tree(repo_root: Path, ref: str, denylist: list[str]) -> list[str] | Non
     for rel in tree_proc.stdout.splitlines():
         if not rel:
             continue
-        blob = git_run(repo_root, ["show", f"{ref}:{rel}"])
+        blob = git_run_bytes(repo_root, ["show", f"{ref}:{rel}"])
         if blob.returncode != 0:
-            print(f"Error reading {ref}:{rel}: {blob.stderr.strip()}", file=sys.stderr)
+            stderr = blob.stderr.decode("utf-8", errors="replace").strip()
+            print(f"Error reading {ref}:{rel}: {stderr}", file=sys.stderr)
             return None
-        findings.extend(scan_text(f"{ref}:{rel}", blob.stdout, denylist))
+        if b"\x00" in blob.stdout:
+            continue
+        try:
+            content = blob.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        findings.extend(scan_text(f"{ref}:{rel}", content, denylist))
     return findings
 
 

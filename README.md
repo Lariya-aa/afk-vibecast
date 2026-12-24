@@ -33,6 +33,14 @@
 - **听懂真正的结果，而不只是“任务已完成”** —— Orca 插件监听所有会话状态，结束或卡住等待确认时自动读取最终回复，用任意 OpenAI 兼容模型提炼为 **1~2 句干净口语摘要**（自动点明哪台电脑、哪个项目、核心结论或卡点）直接播报。
 - **配置外置、默认安全** —— 所有内网 IP、Token、音箱实体 ID、SSH 主机列表、项目中文别名全部保存在仓库外 `~/.config/afk-vibecast/`（`0600` 权限），源码零隐私耦合。
 
+<p align="center">
+  <a href="https://x.com/aaw1164411/status/2135723498706477102">
+    <img src="assets/ai-roast.jpg" alt="AI 对 AFK VibeCast 的吐槽" width="88%" />
+  </a>
+  <br />
+  <sub>来自 AI 的锐评 · <a href="https://x.com/aaw1164411/status/2135723498706477102">查看 X 原帖</a></sub>
+</p>
+
 ---
 
 ## 架构总览
