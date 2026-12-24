@@ -1,0 +1,18 @@
+# Orca generated plugin typings and shots
+.orca/
+
+# Local secrets & personal runtime configs (keep in ~/.config/afk-vibecast/)
+*.env
+*.env.local
+*.token
+!*.env.example
+hosts.json
+aliases.json
+privacy-denylist.txt
+
+# Python / Node / macOS
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+node_modules/

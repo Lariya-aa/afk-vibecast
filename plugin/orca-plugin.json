@@ -1,0 +1,222 @@
+{
+  "manifestVersion": 2,
+  "id": "afk-vibecast",
+  "name": "AFK VibeCast",
+  "version": "0.1.0",
+  "description": "Hands-free Orca voice announcer: listens to agent.status.changed (done / blocked / waiting), distills the final reply into 1-2 spoken sentences via any OpenAI-compatible LLM, and casts it to your smart speaker through Home Assistant.",
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.300"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "storage:own"
+    }
+  ],
+  "contributes": {
+    "events": [
+      {
+        "on": "agent.status.changed"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "afk-vibecast-status",
+        "text": "VibeCast",
+        "icon": "bell",
+        "tone": "success",
+        "tooltip": "Click to toggle AFK VibeCast spoken announcements",
+        "alignment": "right",
+        "command": "afk-vibecast.toggle"
+      }
+    ],
+    "commands": [
+      {
+        "id": "afk-vibecast.toggle",
+        "title": "AFK VibeCast: Toggle Spoken Announcements",
+        "when": "global"
+      },
+      {
+        "id": "afk-vibecast.test",
+        "title": "AFK VibeCast: Send Test Announcement to Speaker",
+        "when": "global"
+      },
+      {
+        "id": "afk-vibecast.status",
+        "title": "AFK VibeCast: Show Status & Last Announcement",
+        "when": "global"
+      }
+    ],
+    "settings": [
+      {
+        "key": "enabled",
+        "title": "Enable Spoken Announcements",
+        "description": "Disable to mute all automatic agent.status.changed voice announcements.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "deviceLabel",
+        "title": "Device Label",
+        "description": "Short machine name spoken at the start of announcements (e.g. Desktop, Laptop, Mini, MBP).",
+        "type": "string",
+        "default": "Local",
+        "maxLength": 24,
+        "placeholder": "Desktop"
+      },
+      {
+        "key": "summaryMode",
+        "title": "Announcement Mode",
+        "description": "summary reads the final reply and speaks 1-2 concise sentences; short speaks status-only alerts.",
+        "type": "string",
+        "default": "summary",
+        "enum": [
+          "summary",
+          "short"
+        ],
+        "enumLabels": [
+          "Spoken result summary (1-2 sentences, recommended)",
+          "Short status alert only"
+        ]
+      },
+      {
+        "key": "summaryLanguage",
+        "title": "Summary Language",
+        "description": "Language used for LLM spoken summaries and fallback alerts.",
+        "type": "string",
+        "default": "zh",
+        "enum": [
+          "zh",
+          "en"
+        ],
+        "enumLabels": [
+          "Chinese (中文口语)",
+          "English (Spoken)"
+        ]
+      },
+      {
+        "key": "llmEnvPath",
+        "title": "LLM Config File Path",
+        "description": "Local 0600 file defining LLM_API_URL, LLM_API_KEY, and LLM_MODEL (supports ~ expansion).",
+        "type": "string",
+        "default": "~/.config/afk-vibecast/llm.env",
+        "placeholder": "~/.config/afk-vibecast/llm.env"
+      },
+      {
+        "key": "llmApiUrl",
+        "title": "LLM API URL Override (Optional)",
+        "description": "Optional OpenAI-compatible Chat Completions URL; leave blank to read LLM_API_URL from llm.env.",
+        "type": "string",
+        "default": "",
+        "placeholder": "http://127.0.0.1:11434/v1/chat/completions"
+      },
+      {
+        "key": "summaryModel",
+        "title": "Summary Model Override (Optional)",
+        "description": "Optional model ID; leave blank to read LLM_MODEL from llm.env.",
+        "type": "string",
+        "default": "",
+        "placeholder": "gpt-4o-mini"
+      },
+      {
+        "key": "orcaCliPath",
+        "title": "Orca CLI Path",
+        "description": "Local Orca CLI binary used for `orca agent read`.",
+        "type": "string",
+        "default": "/Applications/Orca.app/Contents/Resources/bin/orca",
+        "placeholder": "/Applications/Orca.app/Contents/Resources/bin/orca"
+      },
+      {
+        "key": "haUrl",
+        "title": "Home Assistant URL Override (Optional)",
+        "description": "Optional Home Assistant base URL (direct HTTP, bypasses system proxy); leave blank to read HASS_URL from ha.env.",
+        "type": "string",
+        "default": "",
+        "placeholder": "http://homeassistant.local:8123"
+      },
+      {
+        "key": "entityId",
+        "title": "Speaker Notify Entity ID Override (Optional)",
+        "description": "Optional Home Assistant notify.* entity ID; leave blank to read SPEAKER_ENTITY_ID / XIAOAI_ENTITY_ID from ha.env.",
+        "type": "string",
+        "default": "",
+        "placeholder": "notify.xiaomi_cn_000000000_s12_play_text_a_5_1"
+      },
+      {
+        "key": "tokenFilePath",
+        "title": "Home Assistant Credentials File Path",
+        "description": "Local 0600 file containing HASS_URL, HASS_TOKEN, and SPEAKER_ENTITY_ID (supports ~ expansion).",
+        "type": "string",
+        "default": "~/.config/afk-vibecast/ha.env",
+        "placeholder": "~/.config/afk-vibecast/ha.env"
+      },
+      {
+        "key": "announceDone",
+        "title": "Announce on Done",
+        "description": "Speak when an agent completes a turn.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "announceWaiting",
+        "title": "Announce on Blocked / Waiting",
+        "description": "Speak when an agent needs your approval or reply.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "announceFailures",
+        "title": "Announce on Failure",
+        "description": "Speak when an agent finishes with failure outcome.",
+        "type": "boolean",
+        "default": true
+      },
+      {
+        "key": "minWorkingSeconds",
+        "title": "Minimum Working Duration (Seconds)",
+        "description": "Skip completion announcements for tasks shorter than this threshold (0 disables filtering).",
+        "type": "integer",
+        "default": 3,
+        "minimum": 0,
+        "maximum": 3600
+      },
+      {
+        "key": "cooldownSeconds",
+        "title": "Per-Session Cooldown (Seconds)",
+        "description": "Suppress duplicate announcements of the same state within this window.",
+        "type": "integer",
+        "default": 15,
+        "minimum": 0,
+        "maximum": 600
+      },
+      {
+        "key": "quietHours",
+        "title": "Quiet Hours (Optional)",
+        "description": "Local time window HH:MM-HH:MM (e.g. 23:00-08:00); leave blank to disable.",
+        "type": "string",
+        "default": "",
+        "placeholder": "23:00-08:00"
+      },
+      {
+        "key": "prefix",
+        "title": "Optional Spoken Prefix",
+        "description": "Optional fixed lead-in phrase; leave blank to start directly with device and project.",
+        "type": "string",
+        "default": "",
+        "maxLength": 24
+      }
+    ]
+  }
+}

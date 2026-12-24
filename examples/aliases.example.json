@@ -1,0 +1,11 @@
+{
+  "desktop": {
+    "my-app": ["app", "main app", "主应用"],
+    "api-server": ["backend", "api", "后端", "接口服务"],
+    "afk-vibecast": ["vibecast", "voice bridge", "语音插件"]
+  },
+  "laptop": {
+    "web-client": ["frontend", "web", "前端"],
+    "docs": ["notes", "wiki", "文档", "笔记"]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "local_host": "desktop",
+  "default_new_chat_host": "desktop",
+  "default_new_chat_repo": "~",
+  "hosts": [
+    {
+      "id": "desktop",
+      "label": "Desktop",
+      "transport": "local"
+    },
+    {
+      "id": "laptop",
+      "label": "Laptop",
+      "transport": "ssh",
+      "ssh_target": "my-laptop",
+      "orca_bin": "/Applications/Orca.app/Contents/Resources/bin/orca"
+    }
+  ],
+  "default_repo_hosts": {
+    "my-app": "desktop"
+  },
+  "webhook_label": "Ops Bot",
+  "webhook_topic": "ops"
+}

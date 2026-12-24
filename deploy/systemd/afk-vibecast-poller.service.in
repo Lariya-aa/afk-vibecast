@@ -1,0 +1,16 @@
+[Unit]
+Description=AFK VibeCast Xiaomi speaker poller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=__REPO_DIR__
+ExecStart=__UV_BIN__ run __REPO_DIR__/bridge/xiaoai_poller.py --config-dir __CONFIG_DIR__
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=10
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
